@@ -1,0 +1,20 @@
+# secrets & personal data — never commit
+.env
+candidate_summary.txt
+prompt_template.txt
+*.pdf
+
+# runtime state
+applications.db
+*.db
+cron.log
+*.log
+.run.lock/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# os / editor
+.DS_Store

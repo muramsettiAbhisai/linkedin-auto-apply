@@ -1,0 +1,3 @@
+browser-use>=0.13,<0.14
+streamlit>=1.36
+python-dotenv>=1.0
