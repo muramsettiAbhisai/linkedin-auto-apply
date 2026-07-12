@@ -1,4 +1,4 @@
-"""SQLite persistence layer for the LinkedIn automation project.
+"""SQLite persistence layer.
 
 Stores runs (one per automation session) and the individual job
 applications produced by each run. The Streamlit dashboard reads from
@@ -8,10 +8,11 @@ here, and the agent runner writes to it as it works.
 import sqlite3
 import json
 from datetime import datetime
-from pathlib import Path
 from contextlib import contextmanager
 
-DB_PATH = Path(__file__).parent / "applications.db"
+from .config import BASE_DIR
+
+DB_PATH = BASE_DIR / "applications.db"
 
 
 SCHEMA = """
@@ -210,8 +211,3 @@ def all_applications() -> list[dict]:
             "ORDER BY a.id DESC"
         ).fetchall()
         return [dict(r) for r in rows]
-
-
-if __name__ == "__main__":
-    init_db()
-    print(f"Initialized DB at {DB_PATH}")

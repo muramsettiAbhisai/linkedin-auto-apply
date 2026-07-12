@@ -52,7 +52,7 @@ It connects to your already-logged-in Chrome over the DevTools protocol, so it n
 
 ```bash
 # apply to N jobs (N from JOB_COUNT in .env, or --count)
-python agent_runner.py --count 2
+python -m autoapply --count 2
 
 # dashboard
 streamlit run app.py
@@ -66,14 +66,23 @@ streamlit run app.py
 */5 14 * * * /path/to/linkedin_automation/run_once.sh >> /path/to/linkedin_automation/cron.log 2>&1
 ```
 
-## Files
+## Project structure
 
-| File | Purpose |
-|------|---------|
-| `agent_runner.py` | agent orchestration, prompts, model fallback, email |
-| `db.py` | SQLite store (runs, applications, dedupe helpers) |
-| `app.py` | Streamlit dashboard |
-| `run_once.sh` | guarded single-application run for cron |
+```
+app.py                  Streamlit dashboard
+run_once.sh             guarded single-application run for cron
+autoapply/
+├── __main__.py         CLI (python -m autoapply)
+├── config.py           .env loading, paths, applicant profile
+├── db.py               SQLite store (runs, applications, dedupe helpers)
+├── llm.py              Gemini client + free-tier model fallback chain
+├── prompts.py          task prompt from prompt_template.txt + search URLs
+├── tools.py            agent tools: dedupe check, instant recording
+├── emailer.py          HTML summary email (Gmail SMTP)
+└── runner.py           orchestration loop (attempts, caps, backfill)
+```
+
+Your private files (all gitignored) sit in the project root: `.env`, `prompt_template.txt`, `candidate_summary.txt`, `applications.db`, resumes.
 
 ## Notes
 

@@ -18,8 +18,8 @@ trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
 # 1b) skip if ANY agent process is alive (orphaned child from a killed slot,
 # or a manual run) — concurrent agents share one Chrome and over-apply
-if pgrep -f "agent_runner.py" >/dev/null 2>&1; then
-    echo "[$(date '+%F %T')] another agent_runner process is alive — skipping"
+if pgrep -f "python.*-m autoapply" >/dev/null 2>&1; then
+    echo "[$(date '+%F %T')] another autoapply process is alive — skipping"
     exit 0
 fi
 
@@ -30,5 +30,5 @@ if ! nc -z -G1 localhost 9222 2>/dev/null; then
 fi
 
 echo "[$(date '+%F %T')] starting 1-job apply run"
-"$CONDA" run -n "$ENV_NAME" python agent_runner.py --count 1
+"$CONDA" run -n "$ENV_NAME" python -m autoapply --count 1
 echo "[$(date '+%F %T')] done (exit $?)"

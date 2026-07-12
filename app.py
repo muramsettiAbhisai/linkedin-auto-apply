@@ -15,12 +15,10 @@ import threading
 import asyncio
 
 import streamlit as st
-from dotenv import load_dotenv
 
-import db
-import agent_runner
+from autoapply import db, runner
+from autoapply.config import Applicant
 
-load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 db.init_db()
 
 st.set_page_config(page_title="LinkedIn Auto-Apply", page_icon="💼", layout="wide")
@@ -51,7 +49,7 @@ def start_run(keywords, location, count, send_email):
     def _worker():
         try:
             asyncio.run(
-                agent_runner.run_async(run_id, keywords, location, count, send_email)
+                runner.run_async(run_id, keywords, location, count, send_email)
             )
         except Exception:
             pass  # error is already recorded in the DB
@@ -69,7 +67,7 @@ def start_run(keywords, location, count, send_email):
 with st.sidebar:
     st.header("⚙️ Configuration")
 
-    ap = agent_runner.Applicant()
+    ap = Applicant()
     gemini_ok = bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
     resume_ok = bool(ap.resume_path and os.path.exists(ap.resume_path))
 
