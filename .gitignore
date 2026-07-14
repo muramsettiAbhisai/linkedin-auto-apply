@@ -1,7 +1,7 @@
 # secrets & personal data — never commit
 .env
 candidate_summary.txt
-prompt_template.txt
+prompt_template.txt*
 *.pdf
 
 # runtime state

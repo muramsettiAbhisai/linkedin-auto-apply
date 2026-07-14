@@ -7,8 +7,9 @@ It connects to your already-logged-in Chrome over the DevTools protocol, so it n
 ## Features
 
 - Searches with pre-built LinkedIn URLs: Easy Apply only, entry/associate level, posted in the last 24h, worldwide (all configurable)
-- One application per company, enforced by a tool the agent must call before applying (backed by the local DB) plus an instant-record tool after each submit
-- Skips companies you list in `AVOID_COMPANIES` and roles above your experience level
+- Deterministic browsing tools instead of free-form clicking: `scan_jobs` reads the whole (virtualized) results list over CDP and pre-filters it, `open_job` / `open_search_page` navigate by id — the model never scrolls result lists or types URLs
+- One application per company, ever — enforced in layers: a pre-apply check tool, a pre-filtered results scan, an already-applied check on the opened job page, and a recorder that refuses to count cross-run repeats toward the target
+- Skips senior-titled roles, companies you list in `AVOID_COMPANIES`, and jobs in countries you list in `EXCLUDE_LOCATIONS` (word-matched against job locations, e.g. `EXCLUDE_LOCATIONS=India`)
 - Picks between two resumes (SDE vs ML/DS) per role type
 - Rotates through free-tier Gemini models when quota runs out, mid-run
 - Daily application cap and step caps to protect your LinkedIn account and API quota
@@ -77,7 +78,8 @@ autoapply/
 ├── db.py               SQLite store (runs, applications, dedupe helpers)
 ├── llm.py              Gemini client + free-tier model fallback chain
 ├── prompts.py          task prompt from prompt_template.txt + search URLs
-├── tools.py            agent tools: dedupe check, instant recording
+├── tools.py            agent tools: results scanner, job/search navigation,
+│                       dedupe checks, instant recording
 ├── emailer.py          HTML summary email (Gmail SMTP)
 └── runner.py           orchestration loop (attempts, caps, backfill)
 ```

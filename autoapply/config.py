@@ -28,3 +28,9 @@ class Applicant:
         self.avoid_companies = [
             c.strip() for c in os.getenv("AVOID_COMPANIES", "").split(",") if c.strip()
         ]
+        # countries/regions to NEVER apply in (comma-separated, word-matched
+        # against job locations — e.g. "India" skips "Chennai, Tamil Nadu,
+        # India" but not the company "FundsIndia")
+        self.exclude_locations = [
+            l.strip() for l in os.getenv("EXCLUDE_LOCATIONS", "").split(",") if l.strip()
+        ]

@@ -71,7 +71,14 @@ def apply_task(keywords: str, location: str, count: int, ap: Applicant,
     location = normalize_location(location)
     sde_pdf = os.path.basename(ap.resume_path) if ap.resume_path else "resume.pdf"
     ml_pdf = os.path.basename(ap.resume_ml_path) if ap.resume_ml_path else "resume_ML.pdf"
-    urls = "\n".join(f"   {u}" for u in search_urls(keywords, location))
+    # Numbered searches for the open_search_page tool — raw URLs are kept out
+    # of the prompt entirely: small models rewrite them from memory and
+    # silently break the filters.
+    kws = [k.strip() for k in keywords.split(",") if k.strip()]
+    urls = "\n".join(
+        f"   page {i}: {kw}" + (" (ALREADY OPEN)" if i == 1 else "")
+        for i, kw in enumerate(kws, 1)
+    )
     dedupe = ""
     if already_applied:
         dedupe = ("\nCOMPANIES ALREADY APPLIED TO (skip all their jobs instantly):\n  "

@@ -12,12 +12,14 @@ def build_llm(model: str | None = None) -> ChatGoogle:
     model = model or os.getenv("GEMINI_MODEL", "gemini-flash-latest")
     # Cap thinking: uncapped thoughts were eating the whole output budget and
     # truncating action JSON (MAX_TOKENS). API differs per family:
-    #   - gemini-flash-latest (3.5 Flash) & 2.5 family -> thinking_budget (tokens)
-    #   - gemini-3-flash-preview / 3.1 lite            -> thinking_level
+    #   - flash-latest (3.5) / flash-lite-latest / 2.5 -> thinking_budget (tokens)
+    #   - gemini-3-flash-preview & other 3.x previews  -> thinking_level
+    #   - 2.0 family                                   -> no thinking at all
     think: dict = {}
-    if model in ("gemini-flash-latest",) or "2.5" in model or "3.5" in model:
+    if (model in ("gemini-flash-latest", "gemini-flash-lite-latest")
+            or "2.5" in model or "3.5" in model):
         think["thinking_budget"] = 1024
-    else:
+    elif "2.0" not in model:
         think["thinking_level"] = "low"
     return ChatGoogle(
         model=model,
@@ -28,12 +30,19 @@ def build_llm(model: str | None = None) -> ChatGoogle:
     )
 
 
-# Free Gemini models to rotate through when quota (429) is hit, BEST-FIRST:
-# 3.5 Flash (20 req/day) -> 3 Flash (20/day) -> 3.1 Flash Lite (500/day).
+# Free Gemini models to rotate through when quota (429) is hit, BEST-FIRST.
+# Free-tier quota is PER MODEL, so each distinct family below is a separate
+# 429 budget. Don't add aliases of models already here (e.g. 3.1-flash-lite
+# next to flash-lite-latest) — aliases share quota with their target.
+# 3.5 Flash (20 req/day) -> 3 Flash (20/day) -> 3.1 Flash Lite (500/day)
+# -> 2.5 Flash -> 2.5 Flash Lite (biggest free daily quota) -> 2.0 Flash.
 DEFAULT_MODEL_CHAIN = [
     "gemini-flash-latest",
     "gemini-3-flash-preview",
     "gemini-flash-lite-latest",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
 ]
 
 

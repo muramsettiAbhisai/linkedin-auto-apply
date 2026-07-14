@@ -91,8 +91,12 @@ async def run_async(run_id: int, keywords: str, location: str, count: int,
     daily_cap = int(os.getenv("MAX_APPLICATIONS_PER_DAY", "15"))
 
     model_idx = 0
-    run_tools = build_tools(run_id)  # ONE instance per run — the in-run
-    # dedupe memory and instant DB writes survive across attempts
+    urls = search_urls(keywords, normalize_location(location))
+    run_tools = build_tools(run_id, search_urls=urls,
+                            avoid_companies=ap.avoid_companies,
+                            exclude_locations=ap.exclude_locations)
+    # ONE instance per run — instant DB writes make dedupe state survive
+    # across attempts
 
     def run_applied() -> int:
         """Source of truth: successful applies recorded for THIS run."""
@@ -121,7 +125,7 @@ async def run_async(run_id: int, keywords: str, location: str, count: int,
 
             task_text = apply_task(keywords, location, remaining, ap,
                                    already_applied=db.applied_identifiers())
-            first_url = search_urls(keywords, normalize_location(location))[0]
+            first_url = urls[0]
             apply_browser = build_browser()
             try:
                 apply_agent = Agent(
@@ -139,7 +143,12 @@ async def run_async(run_id: int, keywords: str, location: str, count: int,
                     # token savers: minimal system prompt + low-res vision
                     flash_mode=True,
                     vision_detail_level="low",
-                    max_history_items=8,
+                    # 8 history items made the model forget its own progress
+                    # and re-evaluate jobs; 12 costs a little more per call
+                    # but calls (RPD) are the scarce resource, not tokens
+                    max_history_items=12,
+                    # batch more form-fills per LLM call — fewer round-trips
+                    max_actions_per_step=8,
                 )
                 history = await apply_agent.run(max_steps=max_steps)
             finally:
